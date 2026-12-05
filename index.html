@@ -3,10 +3,83 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FlowBoard</title>
+    <!-- Kept out of search results until launch (see plans/seo.md) -->
+    <meta name="robots" content="noindex" />
+    <title>FlowBoard: a shared kanban board for teams</title>
+    <link rel="stylesheet" href="/src/landing/landing.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+      <span class="brand">
+        <span class="mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3" y="4" width="5" height="16" rx="1.5" /><rect x="10" y="4" width="5" height="10" rx="1.5" /><rect x="17" y="4" width="4" height="6" rx="1.5" />
+          </svg>
+        </span>
+        FlowBoard
+      </span>
+      <a class="text-label-sm" href="/app">Sign in</a>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <h1>A shared kanban board for your team</h1>
+        <p class="lead">FlowBoard is a web app for tracking work on boards. Each card moves through four columns: Backlog, In Progress, In Review and Done.</p>
+        <p><a class="cta" href="/app">Open FlowBoard</a></p>
+        <img
+          class="shot"
+          src="/src/landing/board.webp"
+          width="1200"
+          height="500"
+          fetchpriority="high"
+          alt="A FlowBoard board named Website Launch with cards in the Backlog, In Progress, In Review and Done columns. Each card shows its name, priority, due date and assignee."
+        />
+      </section>
+
+      <section aria-labelledby="features">
+        <h2 id="features">Features</h2>
+        <ul class="grid">
+          <li>
+            <h3>Boards for each project</h3>
+            <p>Create a board and give it a name. Every board has the same four columns.</p>
+          </li>
+          <li>
+            <h3>Cards with the essentials</h3>
+            <p>A card holds a name, description, assignee, priority (High, Medium or Low) and due date.</p>
+          </li>
+          <li>
+            <h3>Move work along</h3>
+            <p>Drag a card to another column, or change its status while editing it.</p>
+          </li>
+          <li>
+            <h3>Live updates</h3>
+            <p>Changes your teammates make appear on your board without reloading the page.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="how">
+        <h2 id="how">How it works</h2>
+        <ol class="steps">
+          <li>Sign up with an email address and a password.</li>
+          <li>Create a board, or open one that already exists.</li>
+          <li>Add cards and move them across the columns as work progresses.</li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="faq">
+        <h2 id="faq">Questions</h2>
+        <h3>Who can see my boards?</h3>
+        <p>Boards are shared. Everyone who signs in sees the same boards and can work on them, so don't put private information on them.</p>
+        <h3>Do I need to install anything?</h3>
+        <p>No. FlowBoard runs in your web browser.</p>
+        <h3>Can I move cards without dragging?</h3>
+        <p>Yes. Open the card, choose a new status and save.</p>
+      </section>
+    </main>
+
+    <footer class="text-body-sm">FlowBoard</footer>
   </body>
 </html>

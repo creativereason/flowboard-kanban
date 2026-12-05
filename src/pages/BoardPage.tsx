@@ -24,6 +24,14 @@ export default function BoardPage() {
   const [boardError, setBoardError] = useState('')
   const [cardsError, setCardsError] = useState('')
   const [error, setError] = useState('') // failed move or delete
+  const [focusSelector, setFocusSelector] = useState('') // where focus goes after a dialog changes the board
+
+  // Runs after the dialog has closed and the board has re-rendered.
+  useEffect(() => {
+    if (!focusSelector) return
+    document.querySelector<HTMLElement>(focusSelector)?.focus()
+    setFocusSelector('')
+  }, [focusSelector])
 
   const loadBoard = useCallback(() => {
     fetchBoard(boardId)
@@ -85,14 +93,18 @@ export default function BoardPage() {
       const moved = column !== previous ? column : undefined
       await updateCard(id, input, moved)
       setCards((cs) => cs && cs.map((c) => (c.id === id ? { ...c, ...input, column: moved ?? c.column } : c)))
+      setFocusSelector(`[data-card-id="${id}"]`)
     } else {
       const created = await createCard(boardId, input, column)
       setCards((cs) => cs && (cs.some((c) => c.id === created.id) ? cs : [...cs, created]))
+      setFocusSelector(`[data-card-id="${created.id}"]`)
     }
     setModal({ mode: 'closed' })
   }
 
   const deleteCard = async (id: string) => {
+    const column = cards?.find((c) => c.id === id)?.column
+    if (column) setFocusSelector(`[data-add-card="${column}"]`)
     setCards((cs) => cs && cs.filter((c) => c.id !== id))
     setModal({ mode: 'closed' })
     await run(() => deleteCardById(id))

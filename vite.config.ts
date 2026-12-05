@@ -26,6 +26,23 @@ function securityMeta(supabaseUrl: string): Plugin {
   }
 }
 
+/** Serves the app's page for every /app/... route in dev and preview. vercel.json does the same when deployed. */
+function appRoutes(): Plugin {
+  const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
+    const [path, query] = (req.url ?? '').split('?')
+    if (/^\/app(\/[^.]*)?$/.test(path)) req.url = `/app/index.html${query ? `?${query}` : ''}`
+    next()
+  }
+  return {
+    name: 'app-routes',
+    configureServer: (server) => void server.middlewares.use(rewrite),
+    configurePreviewServer: (server) => void server.middlewares.use(rewrite),
+  }
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), securityMeta(loadEnv(mode, '.', 'VITE_').VITE_SUPABASE_URL ?? '')],
+  // Separate pages, not one single-page app: unknown addresses should not load anything
+  appType: 'mpa',
+  plugins: [react(), appRoutes(), securityMeta(loadEnv(mode, '.', 'VITE_').VITE_SUPABASE_URL ?? '')],
+  build: { rollupOptions: { input: { landing: 'index.html', app: 'app/index.html' } } },
 }))

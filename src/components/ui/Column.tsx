@@ -50,7 +50,7 @@ export default function Column({ id, label, count, children, onDropCard, onAddCa
         <div className={s.list}>{children}</div>
       )}
       {onAddCard && (
-        <Button variant="ghost-muted" icon={<PlusIcon />} onClick={onAddCard} className={s.add}>
+        <Button variant="ghost-muted" icon={<PlusIcon />} onClick={onAddCard} className={s.add} data-add-card={id}>
           Add card
         </Button>
       )}
