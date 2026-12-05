@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Board from '../components/Board'
 import CardModal from '../components/CardModal'
+import { ErrorBanner, Loading } from '../components/Status'
 import { Button, PlusIcon } from '../components/ui'
 import { supabase } from '../lib/supabase'
 import { fetchBoard } from '../lib/boards'
@@ -17,24 +18,40 @@ type ModalState =
 export default function BoardPage() {
   const { boardId = '' } = useParams()
   const [board, setBoard] = useState<BoardData | null | undefined>(undefined)
-  const [cards, setCards] = useState<CardData[]>([])
+  const [cards, setCards] = useState<CardData[] | null>(null) // null until first load
   const [modal, setModal] = useState<ModalState>({ mode: 'closed' })
-  const [error, setError] = useState('')
+  const [boardError, setBoardError] = useState('')
+  const [cardsError, setCardsError] = useState('')
+  const [error, setError] = useState('') // failed move or delete
+
+  const loadBoard = useCallback(() => {
+    fetchBoard(boardId)
+      .then((b) => {
+        setBoard(b)
+        setBoardError('')
+      })
+      .catch((e: Error) => setBoardError(`Couldn't load this board: ${e.message}`))
+  }, [boardId])
 
   const reload = useCallback(() => {
     fetchCards(boardId)
-      .then(setCards)
-      .catch((e: Error) => setError(e.message))
+      .then((c) => {
+        setCards(c)
+        setCardsError('')
+      })
+      .catch((e: Error) => setCardsError(`Couldn't load cards: ${e.message}`))
   }, [boardId])
 
+  const retry = () => {
+    setBoardError('')
+    setCardsError('')
+    loadBoard()
+    reload()
+  }
+
   useEffect(() => {
-    fetchBoard(boardId)
-      .then(setBoard)
-      .catch((e: Error) => {
-        setError(e.message)
-        setBoard(null)
-      })
-  }, [boardId])
+    loadBoard()
+  }, [loadBoard])
 
   // Initial load + live updates from teammates.
   useEffect(() => {
@@ -54,39 +71,47 @@ export default function BoardPage() {
     try {
       await op()
     } catch (e) {
-      setError((e as Error).message)
+      setError(`Couldn't save your change: ${(e as Error).message}`)
       reload()
     }
   }
 
-  const saveCard = async (input: CardInput) => {
-    const current = modal
-    setModal({ mode: 'closed' })
-    if (current.mode === 'edit') {
-      const id = current.card.id
-      setCards((cs) => cs.map((c) => (c.id === id ? { ...c, ...input } : c)))
-      await run(() => updateCard(id, input))
-    } else if (current.mode === 'create') {
-      await run(async () => {
-        const created = await createCard(boardId, input, current.column)
-        setCards((cs) => (cs.some((c) => c.id === created.id) ? cs : [...cs, created]))
-      })
+  // Errors propagate to the dialog, which stays open so nothing typed is lost.
+  const saveCard = async (input: CardInput, column: ColumnId) => {
+    setError('')
+    if (modal.mode === 'edit') {
+      const { id, column: previous } = modal.card
+      const moved = column !== previous ? column : undefined
+      await updateCard(id, input, moved)
+      setCards((cs) => cs && cs.map((c) => (c.id === id ? { ...c, ...input, column: moved ?? c.column } : c)))
+    } else {
+      const created = await createCard(boardId, input, column)
+      setCards((cs) => cs && (cs.some((c) => c.id === created.id) ? cs : [...cs, created]))
     }
+    setModal({ mode: 'closed' })
   }
 
   const deleteCard = async (id: string) => {
-    setCards((cs) => cs.filter((c) => c.id !== id))
+    setCards((cs) => cs && cs.filter((c) => c.id !== id))
     setModal({ mode: 'closed' })
     await run(() => deleteCardById(id))
   }
 
   const moveCard = async (id: string, column: ColumnId) => {
-    if (cards.find((c) => c.id === id)?.column === column) return
-    setCards((cs) => cs.map((c) => (c.id === id ? { ...c, column } : c)))
+    if (cards?.find((c) => c.id === id)?.column === column) return
+    setCards((cs) => cs && cs.map((c) => (c.id === id ? { ...c, column } : c)))
     await run(() => moveCardTo(id, column))
   }
 
-  if (board === undefined) return null
+  if (board === undefined) {
+    if (!boardError) return <Loading label="Loading board…" />
+    return (
+      <main className={s.page}>
+        <ErrorBanner message={boardError} onRetry={retry} />
+        <p className="text-body-base"><Link to="/">Back to My Boards</Link></p>
+      </main>
+    )
+  }
   if (board === null) {
     return (
       <main className={s.page}>
@@ -103,18 +128,24 @@ export default function BoardPage() {
           <span aria-hidden="true">/</span>
           <span className={s.current}>{board.name}</span>
         </nav>
-        <Button icon={<PlusIcon />} onClick={() => setModal({ mode: 'create', column: 'backlog' })}>New card</Button>
+        <Button icon={<PlusIcon />} disabled={!cards} onClick={() => setModal({ mode: 'create', column: 'backlog' })}>New card</Button>
       </div>
-      {error && <div className={s.banner} role="alert">{error}</div>}
-      <Board
-        cards={cards}
-        onMove={moveCard}
-        onEdit={(card) => setModal({ mode: 'edit', card })}
-        onAdd={(column) => setModal({ mode: 'create', column })}
-      />
+      {error && <ErrorBanner message={error} />}
+      {cardsError && <ErrorBanner message={cardsError} onRetry={retry} />}
+      {cards ? (
+        <Board
+          cards={cards}
+          onMove={moveCard}
+          onEdit={(card) => setModal({ mode: 'edit', card })}
+          onAdd={(column) => setModal({ mode: 'create', column })}
+        />
+      ) : (
+        !cardsError && <Loading label="Loading cards…" />
+      )}
       {modal.mode !== 'closed' && (
         <CardModal
           card={modal.mode === 'edit' ? modal.card : undefined}
+          initialColumn={modal.mode === 'create' ? modal.column : undefined}
           onSave={saveCard}
           onDelete={deleteCard}
           onClose={() => setModal({ mode: 'closed' })}

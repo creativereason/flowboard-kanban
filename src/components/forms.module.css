@@ -1,4 +1,6 @@
 .form { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+/* Lets a fieldset disable inputs while saving without affecting layout */
+.fields { display: contents; }
 .row { display: flex; gap: var(--spacing-lg); }
 .row > * { flex: 1; min-width: 0; }
 .actionsEnd { display: flex; justify-content: flex-end; gap: var(--spacing-md); }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import Auth from './components/Auth'
+import { Loading } from './components/Status'
 import { Navbar } from './components/ui'
 import BoardPage from './pages/BoardPage'
 import BoardsPage from './pages/BoardsPage'
@@ -12,15 +13,15 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setAuthReady(true)
-    })
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .finally(() => setAuthReady(true))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
 
-  if (!authReady) return null
+  if (!authReady) return <Loading label="Loading…" />
   if (!session) return <Auth />
 
   return (

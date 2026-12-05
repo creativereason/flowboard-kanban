@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CreateBoardModal from '../components/CreateBoardModal'
+import { ErrorBanner, Loading } from '../components/Status'
 import { BoardTile, Button, PlusIcon } from '../components/ui'
 import { supabase } from '../lib/supabase'
 import { createBoard, fetchBoards } from '../lib/boards'
@@ -13,8 +14,16 @@ export default function BoardsPage() {
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState('')
 
+  const load = useCallback(() => {
+    fetchBoards()
+      .then((b) => {
+        setBoards(b)
+        setError('')
+      })
+      .catch((e: Error) => setError(`Couldn't load boards: ${e.message}`))
+  }, [])
+
   useEffect(() => {
-    const load = () => fetchBoards().then(setBoards).catch((e: Error) => setError(e.message))
     load()
     const channel = supabase
       .channel('boards-changes')
@@ -23,17 +32,16 @@ export default function BoardsPage() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [])
+  }, [load])
+
+  const retry = () => {
+    setError('')
+    load()
+  }
 
   const create = async (name: string) => {
-    setCreating(false)
-    setError('')
-    try {
-      const board = await createBoard(name)
-      navigate(`/boards/${board.id}`)
-    } catch (e) {
-      setError((e as Error).message)
-    }
+    const board = await createBoard(name)
+    navigate(`/boards/${board.id}`)
   }
 
   return (
@@ -42,7 +50,8 @@ export default function BoardsPage() {
         <h1 className="text-heading-xl">My Boards</h1>
         <Button variant="accent" icon={<PlusIcon />} onClick={() => setCreating(true)}>New Board</Button>
       </div>
-      {error && <div className={s.banner} role="alert">{error}</div>}
+      {error && <ErrorBanner message={error} onRetry={retry} />}
+      {!boards && !error && <Loading label="Loading boards…" />}
       {boards && boards.length === 0 && <p className={`${s.empty} text-body-base`}>No boards yet. Create your first one.</p>}
       <div className={s.grid}>
         {boards?.map((b) => (

@@ -13,7 +13,10 @@
 .breadcrumb a:hover { color: var(--color-primary); }
 .current { color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.loading { color: var(--color-muted); padding: var(--spacing-xl); }
+
 .banner {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md);
   margin: var(--spacing-lg) var(--spacing-xl) 0; padding: var(--spacing-md);
   background: var(--color-danger-bg); color: var(--color-danger);
   border-radius: var(--radius-md); font-size: var(--font-size-sm);

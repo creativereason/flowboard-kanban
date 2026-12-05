@@ -51,8 +51,10 @@ export async function createCard(boardId: string, input: CardInput, column: Colu
   return toCard(data as Row)
 }
 
-export async function updateCard(id: string, input: CardInput): Promise<void> {
-  const { error } = await supabase.from('cards').update(toRow(input)).eq('id', id)
+/** Pass `column` only when it changed, so an edit doesn't undo a teammate's move. */
+export async function updateCard(id: string, input: CardInput, column?: ColumnId): Promise<void> {
+  const row = column ? { ...toRow(input), column_id: column } : toRow(input)
+  const { error } = await supabase.from('cards').update(row).eq('id', id)
   if (error) throw error
 }
 

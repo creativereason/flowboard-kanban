@@ -13,7 +13,9 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal);
   max-height: 100%;
+  overflow-y: auto;
 }
+.panel > * { flex-shrink: 0; }
 .header { display: flex; align-items: center; justify-content: space-between; }
 .close {
   display: inline-flex; align-items: center; justify-content: center;
