@@ -27,6 +27,7 @@ export default function Board({ cards, onMove, onEdit, onAdd }: Props) {
               <KanbanCard
                 key={card.id}
                 card={card}
+                data-card-id={card.id}
                 tabIndex={0}
                 draggable
                 onDragStart={(e) => {

@@ -4,6 +4,7 @@ import { friendlyError } from '../lib/errors'
 import { LIMITS } from '../types'
 import DiscardConfirm from './DiscardConfirm'
 import { useDiscardGuard } from './useDiscardGuard'
+import { useReturnFocus } from './useReturnFocus'
 import s from './forms.module.css'
 
 interface Props {
@@ -18,10 +19,13 @@ export default function CreateBoardModal({ onCreate, onClose }: Props) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const { discarding, requestClose, keepEditing } = useDiscardGuard(name.trim() !== '', saving, onClose)
+  const rememberFocus = useReturnFocus(saving) // a failed save returns focus to the form
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (saving || !name.trim()) return
+    const focused = document.activeElement as HTMLElement | null
+    rememberFocus(e.currentTarget.contains(focused) ? focused : (e.nativeEvent as SubmitEvent).submitter)
     keepEditing()
     setSaving(true)
     setError('')
@@ -45,19 +49,16 @@ export default function CreateBoardModal({ onCreate, onClose }: Props) {
         <fieldset className={s.fields} disabled={saving}>
           <Field label="Board name">
             {(id) => (
-              <TextInput id={id} value={name} maxLength={LIMITS.boardName} placeholder="e.g. Product Roadmap" onChange={(e) => setName(e.target.value)} required autoFocus />
+              <TextInput id={id} value={name} maxLength={LIMITS.boardName} placeholder="e.g. Product Roadmap" onChange={(e) => setName(e.target.value)} required data-autofocus />
             )}
           </Field>
         </fieldset>
         {error && <p className={s.error} role="alert">{error}</p>}
-        {discarding ? (
-          <DiscardConfirm onKeepEditing={keepEditing} onDiscard={onClose} />
-        ) : (
-          <div className={s.actionsEnd}>
-            <Button variant="secondary" disabled={saving} onClick={requestClose}>Cancel</Button>
-            <Button type="submit" disabled={saving || !name.trim()}>{saving ? 'Creating…' : 'Create'}</Button>
-          </div>
-        )}
+        {discarding && <DiscardConfirm onKeepEditing={keepEditing} onDiscard={onClose} />}
+        <div className={s.actionsEnd} hidden={discarding}>
+          <Button variant="secondary" disabled={saving} onClick={requestClose}>Cancel</Button>
+          <Button type="submit" disabled={saving || discarding || !name.trim()}>{saving ? 'Creating…' : 'Create'}</Button>
+        </div>
       </form>
     </ModalShell>
   )

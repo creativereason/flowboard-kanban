@@ -10,6 +10,7 @@
 }
 .primaryActions { display: flex; align-items: center; gap: var(--spacing-md); }
 .confirm { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); flex-wrap: wrap; }
+.actions[hidden], .actionsEnd[hidden] { display: none; }
 .error { color: var(--color-danger); background: var(--color-danger-bg); padding: var(--spacing-md); border-radius: var(--radius-md); font-size: var(--font-size-sm); }
 .notice { background: var(--color-notice-bg); color: var(--color-primary-hover); padding: var(--spacing-md); border-radius: var(--radius-md); font-size: var(--font-size-sm); }
 
