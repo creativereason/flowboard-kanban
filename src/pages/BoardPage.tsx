@@ -5,6 +5,7 @@ import CardModal from '../components/CardModal'
 import { ErrorBanner, Loading } from '../components/Status'
 import { Button, PlusIcon } from '../components/ui'
 import { supabase } from '../lib/supabase'
+import { friendlyError } from '../lib/errors'
 import { fetchBoard } from '../lib/boards'
 import { createCard, deleteCardById, fetchCards, moveCardTo, updateCard } from '../lib/cards'
 import type { BoardData, CardData, CardInput, ColumnId } from '../types'
@@ -30,7 +31,7 @@ export default function BoardPage() {
         setBoard(b)
         setBoardError('')
       })
-      .catch((e: Error) => setBoardError(`Couldn't load this board: ${e.message}`))
+      .catch((e: Error) => setBoardError(`Couldn't load this board. ${friendlyError(e)}`))
   }, [boardId])
 
   const reload = useCallback(() => {
@@ -39,7 +40,7 @@ export default function BoardPage() {
         setCards(c)
         setCardsError('')
       })
-      .catch((e: Error) => setCardsError(`Couldn't load cards: ${e.message}`))
+      .catch((e: Error) => setCardsError(`Couldn't load cards. ${friendlyError(e)}`))
   }, [boardId])
 
   const retry = () => {
@@ -71,7 +72,7 @@ export default function BoardPage() {
     try {
       await op()
     } catch (e) {
-      setError(`Couldn't save your change: ${(e as Error).message}`)
+      setError(`Couldn't save your change. ${friendlyError(e)}`)
       reload()
     }
   }

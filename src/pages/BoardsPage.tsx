@@ -4,6 +4,7 @@ import CreateBoardModal from '../components/CreateBoardModal'
 import { ErrorBanner, Loading } from '../components/Status'
 import { BoardTile, Button, PlusIcon } from '../components/ui'
 import { supabase } from '../lib/supabase'
+import { friendlyError } from '../lib/errors'
 import { createBoard, fetchBoards } from '../lib/boards'
 import type { BoardData } from '../types'
 import s from './pages.module.css'
@@ -20,7 +21,7 @@ export default function BoardsPage() {
         setBoards(b)
         setError('')
       })
-      .catch((e: Error) => setError(`Couldn't load boards: ${e.message}`))
+      .catch((e: Error) => setError(`Couldn't load boards. ${friendlyError(e)}`))
   }, [])
 
   useEffect(() => {

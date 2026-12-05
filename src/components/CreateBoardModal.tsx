@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Field, ModalShell, TextInput } from './ui'
+import { friendlyError } from '../lib/errors'
+import { LIMITS } from '../types'
 import DiscardConfirm from './DiscardConfirm'
 import { useDiscardGuard } from './useDiscardGuard'
 import s from './forms.module.css'
@@ -26,7 +28,7 @@ export default function CreateBoardModal({ onCreate, onClose }: Props) {
     try {
       await onCreate(name.trim())
     } catch (err) {
-      setError(`Couldn't create the board: ${(err as Error).message}`)
+      setError(`Couldn't create the board. ${friendlyError(err)}`)
       setSaving(false)
     }
   }
@@ -43,7 +45,7 @@ export default function CreateBoardModal({ onCreate, onClose }: Props) {
         <fieldset className={s.fields} disabled={saving}>
           <Field label="Board name">
             {(id) => (
-              <TextInput id={id} value={name} placeholder="e.g. Product Roadmap" onChange={(e) => setName(e.target.value)} required autoFocus />
+              <TextInput id={id} value={name} maxLength={LIMITS.boardName} placeholder="e.g. Product Roadmap" onChange={(e) => setName(e.target.value)} required autoFocus />
             )}
           </Field>
         </fieldset>

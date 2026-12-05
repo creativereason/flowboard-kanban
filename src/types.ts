@@ -26,4 +26,7 @@ export const COLUMNS: { id: ColumnId; label: string }[] = [
   { id: 'done', label: 'Done' },
 ]
 
+/** Keep in step with the check constraints in supabase/migrations. */
+export const LIMITS = { boardName: 100, cardTitle: 120, cardDescription: 5000, assignee: 60 }
+
 export const PRIORITIES: Priority[] = ['High', 'Medium', 'Low']

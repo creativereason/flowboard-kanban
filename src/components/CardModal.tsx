@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { COLUMNS, PRIORITIES, type CardData, type CardInput, type ColumnId, type Priority } from '../types'
+import { COLUMNS, LIMITS, PRIORITIES, type CardData, type CardInput, type ColumnId, type Priority } from '../types'
 import { Button, Field, ModalShell, Select, Textarea, TextInput } from './ui'
+import { friendlyError } from '../lib/errors'
 import DiscardConfirm from './DiscardConfirm'
 import { useDiscardGuard } from './useDiscardGuard'
 import s from './forms.module.css'
@@ -48,7 +49,7 @@ export default function CardModal({ card, initialColumn = 'backlog', onSave, onD
         column,
       )
     } catch (err) {
-      setError(`Couldn't save: ${(err as Error).message}`)
+      setError(`Couldn't save. ${friendlyError(err)}`)
       setSaving(false)
     }
   }
@@ -66,13 +67,13 @@ export default function CardModal({ card, initialColumn = 'backlog', onSave, onD
       <form className={s.form} onSubmit={submit}>
         <fieldset className={s.fields} disabled={saving}>
         <Field label="Name">
-          {(id) => <TextInput id={id} value={title} placeholder="Enter card name..." onChange={(e) => setTitle(e.target.value)} required autoFocus />}
+          {(id) => <TextInput id={id} value={title} maxLength={LIMITS.cardTitle} placeholder="Enter card name..." onChange={(e) => setTitle(e.target.value)} required autoFocus />}
         </Field>
         <Field label="Description" tone="muted-uppercase">
-          {(id) => <Textarea id={id} value={description} placeholder="Add a description..." onChange={(e) => setDescription(e.target.value)} />}
+          {(id) => <Textarea id={id} value={description} maxLength={LIMITS.cardDescription} placeholder="Add a description..." onChange={(e) => setDescription(e.target.value)} />}
         </Field>
         <Field label="Assignee" tone="muted-uppercase">
-          {(id) => <TextInput id={id} value={assignee} placeholder="Who's this for?" onChange={(e) => setAssignee(e.target.value)} required />}
+          {(id) => <TextInput id={id} value={assignee} maxLength={LIMITS.assignee} placeholder="Who's this for?" onChange={(e) => setAssignee(e.target.value)} required />}
         </Field>
         <Field label="Status" tone="muted-uppercase">
           {(id) => (

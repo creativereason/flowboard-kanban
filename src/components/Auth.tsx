@@ -57,7 +57,7 @@ export default function Auth() {
           {(id) => <TextInput id={id} type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />}
         </Field>
         <Field label="Password">
-          {(id) => <TextInput id={id} type="password" value={password} minLength={6} onChange={(e) => setPassword(e.target.value)} required />}
+          {(id) => <TextInput id={id} type="password" value={password} minLength={mode === 'signup' ? 8 : undefined} onChange={(e) => setPassword(e.target.value)} required />}
         </Field>
         {error && <p className={f.error} role="alert">{error}</p>}
         {notice && <p className={f.notice}>{notice}</p>}
