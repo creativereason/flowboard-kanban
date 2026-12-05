@@ -1,0 +1,16 @@
+/* Named text styles from Figma. Apply as utility classes: <p className="text-body-sm"> */
+.text-heading-3xl { font-size: var(--font-size-3xl); font-weight: var(--font-weight-medium); }
+.text-heading-2xl { font-size: var(--font-size-2xl); font-weight: var(--font-weight-medium); }
+.text-heading-xl { font-size: var(--font-size-xl); font-weight: var(--font-weight-medium); }
+.text-title-board-tile { font-size: var(--font-size-xl); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-tightest); }
+.text-body-base { font-size: var(--font-size-base); font-weight: var(--font-weight-regular); }
+.text-body-base-medium { font-size: var(--font-size-base); font-weight: var(--font-weight-medium); }
+.text-nav-base { font-size: var(--font-size-base); font-weight: var(--font-weight-regular); letter-spacing: var(--letter-spacing-tighter); }
+.text-body-sm { font-size: var(--font-size-sm); font-weight: var(--font-weight-regular); }
+.text-label-sm { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
+.text-card-title { font-size: var(--font-size-sm); font-weight: var(--font-weight-regular); letter-spacing: var(--letter-spacing-tight); }
+.text-column-name { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-tight); }
+.text-caption-xs { font-size: var(--font-size-xs); font-weight: var(--font-weight-regular); }
+.text-label-xs-upper { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-wide); text-transform: uppercase; }
+.text-badge-2xs { font-size: var(--font-size-2xs); font-weight: var(--font-weight-medium); }
+.text-avatar-3xs { font-size: var(--font-size-3xs); font-weight: var(--font-weight-medium); }

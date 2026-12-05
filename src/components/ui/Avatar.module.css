@@ -1,0 +1,7 @@
+.avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: var(--color-avatar-bg); color: var(--color-white);
+  border-radius: var(--radius-full);
+}
+.navbar { width: 24px; height: 24px; font-size: var(--font-size-xs); font-weight: var(--font-weight-regular); }
+.card { width: 18px; height: 18px; font-size: var(--font-size-3xs); font-weight: var(--font-weight-medium); }

@@ -1,0 +1,7 @@
+.mark {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 32px; height: 32px;
+  background: var(--color-primary); color: var(--color-white);
+  border-radius: var(--radius-md);
+}
+.large { width: 48px; height: 48px; }

@@ -1,0 +1,17 @@
+.page {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-xl);
+  padding: var(--spacing-xl) var(--spacing-lg);
+}
+.brand { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-md); text-align: center; }
+.sub { color: var(--color-muted); }
+.card {
+  width: 100%; max-width: 448px;
+  display: flex; flex-direction: column; gap: var(--spacing-lg);
+  padding: var(--spacing-xl);
+  background: var(--color-white); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal);
+}
+.tabs { display: flex; gap: var(--spacing-xs); padding: var(--spacing-xs); background: var(--color-column-bg); border-radius: var(--radius-sm); }
+.tab { flex: 1; min-height: 36px; border: 0; background: transparent; color: var(--color-muted); border-radius: var(--radius-sm); }
+.tab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.active { background: var(--color-white); color: var(--color-text); box-shadow: var(--shadow-card); }

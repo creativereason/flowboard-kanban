@@ -1,0 +1,20 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment files and keys (only the placeholder example is shared)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local tool state
+.vercel/
+.claude/settings.local.json
+supabase/.temp/
+
+# Logs and OS files
+*.log
+.DS_Store

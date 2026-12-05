@@ -1,0 +1,12 @@
+.tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-sm);
+  width: 100%; padding: 25px; text-align: left;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  transition: box-shadow 0.12s, border-color 0.12s;
+}
+.tile:hover { box-shadow: var(--shadow-card); border-color: var(--color-border-strong); }
+.tile:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.date { color: var(--color-muted); }
