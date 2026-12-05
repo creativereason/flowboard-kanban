@@ -1,4 +1,5 @@
 {
+  "buildCommand": "npm test && npm run build",
   "rewrites": [{ "source": "/app/:path*", "destination": "/app/index.html" }],
   "redirects": [{ "source": "/boards/:path*", "destination": "/app/boards/:path*", "permanent": false }],
   "headers": [
