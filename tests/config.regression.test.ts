@@ -100,6 +100,13 @@ describe('app address (/app)', () => {
     })
   })
 
+  it('cannot be framed by another site', () => {
+    expect(vercel.headers).toContainEqual({
+      source: '/(.*)',
+      headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }],
+    })
+  })
+
   it('does not deploy when tests fail', () => {
     expect(vercel.buildCommand).toBe('npm test && npm run build')
   })
